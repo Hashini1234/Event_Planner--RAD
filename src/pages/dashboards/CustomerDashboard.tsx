@@ -6,6 +6,9 @@ import { formatLKR } from '../../utils/currency'
 
 export function CustomerDashboard() {
   const event = events[0]
+  const eventTitle = event.eventTitle ?? event.title ?? 'Upcoming event'
+  const spent = event.spent ?? 0
+  const guestCount = event.guestCount ?? event.guests ?? 0
   const colors = ['#c59b3b', '#d85b74', '#1f8a70', '#8d681f', '#96384c']
 
   return (
@@ -20,9 +23,9 @@ export function CustomerDashboard() {
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active event" value={event.title} trend="64% planning completed" icon={<CalendarDays size={20} />} />
-        <StatCard label="Budget remaining" value={formatLKR(event.budget - event.spent)} trend="AI recommends keeping 12% contingency" icon={<CreditCard size={20} />} />
-        <StatCard label="Guests invited" value={`${event.guests}`} trend="182 confirmed RSVPs" icon={<Users size={20} />} />
+        <StatCard label="Active event" value={eventTitle} trend="64% planning completed" icon={<CalendarDays size={20} />} />
+        <StatCard label="Budget remaining" value={formatLKR(event.budget - spent)} trend="AI recommends keeping 12% contingency" icon={<CreditCard size={20} />} />
+        <StatCard label="Guests invited" value={`${guestCount}`} trend="182 confirmed RSVPs" icon={<Users size={20} />} />
         <StatCard label="Smart actions" value="18" trend="6 high priority tasks this week" icon={<Sparkles size={20} />} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">

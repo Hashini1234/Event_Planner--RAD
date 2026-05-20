@@ -2,11 +2,42 @@ export type Role = 'customer' | 'vendor' | 'admin'
 
 export type EventType =
   | 'Wedding'
-  | 'Engagement'
   | 'Birthday'
-  | 'Corporate Event'
+  | 'Engagement'
+  | 'Corporate'
   | 'Anniversary'
+  | 'Party'
   | 'Other'
+
+export type EventStatus = 'Planning' | 'Pending' | 'Confirmed' | 'Ongoing' | 'Completed' | 'Cancelled'
+
+export const sriLankaDistricts = [
+  'Ampara',
+  'Anuradhapura',
+  'Badulla',
+  'Batticaloa',
+  'Colombo',
+  'Galle',
+  'Gampaha',
+  'Hambantota',
+  'Jaffna',
+  'Kalutara',
+  'Kandy',
+  'Kegalle',
+  'Kilinochchi',
+  'Kurunegala',
+  'Mannar',
+  'Matale',
+  'Matara',
+  'Monaragala',
+  'Mullaitivu',
+  'Nuwara Eliya',
+  'Polonnaruwa',
+  'Puttalam',
+  'Ratnapura',
+  'Trincomalee',
+  'Vavuniya',
+] as const
 
 export interface User {
   id: string
@@ -32,14 +63,29 @@ export interface Vendor {
 
 export interface EventPlan {
   id: string
-  title: string
-  type: EventType
-  date: string
+  _id?: string
+  eventTitle: string
+  title?: string
+  eventType: EventType
+  type?: EventType
+  eventDate: string
+  date?: string
+  startTime?: string
+  endTime?: string
   venue: string
+  district: string
+  guestCount: number
+  description?: string
+  theme?: string
   budget: number
-  spent: number
-  guests: number
-  status: 'planning' | 'confirmed' | 'completed'
+  spent?: number
+  guests?: number
+  status: EventStatus
+  eventImage?: string
+  notes?: string
+  vendors?: string[]
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface Booking {

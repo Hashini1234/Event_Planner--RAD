@@ -52,8 +52,9 @@ userSchema.methods.comparePassword = function comparePassword(candidate: string)
 
 userSchema.set('toJSON', {
   transform: (_doc, ret) => {
-    delete ret.password
-    delete ret.refreshTokenHash
+    const output = ret as Record<string, unknown>
+    delete output.password
+    delete output.refreshTokenHash
     return ret
   },
 })

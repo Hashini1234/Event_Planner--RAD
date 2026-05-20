@@ -12,11 +12,17 @@ import {
   createPayment,
   createReview,
   createVendor,
+  deleteEvent,
+  getEvent,
   listEvents,
+  listMyEvents,
   listVendors,
+  updateEvent,
   updateBookingStatus,
   upsertBudget,
 } from '../controllers/resource.controllers.js'
+import { eventRules } from '../validators/event.validator.js'
+import { validateRequest } from '../middleware/validateRequest.js'
 
 export const router = Router()
 
@@ -31,7 +37,11 @@ router.post('/vendors', authenticate, authorize('vendor', 'admin'), upload.array
 router.patch('/vendors/:id/approve', authenticate, authorize('admin'), approveVendor)
 
 router.get('/events', authenticate, listEvents)
-router.post('/events', authenticate, authorize('customer', 'admin'), createEvent)
+router.get('/events/user/my-events', authenticate, authorize('customer', 'admin'), listMyEvents)
+router.get('/events/:id', authenticate, getEvent)
+router.post('/events', authenticate, authorize('customer'), upload.single('eventImage'), eventRules, validateRequest, createEvent)
+router.put('/events/:id', authenticate, authorize('customer', 'admin'), upload.single('eventImage'), eventRules, validateRequest, updateEvent)
+router.delete('/events/:id', authenticate, authorize('customer', 'admin'), deleteEvent)
 
 router.post('/budgets', authenticate, authorize('customer', 'admin'), upsertBudget)
 

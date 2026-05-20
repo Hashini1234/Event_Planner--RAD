@@ -28,7 +28,7 @@ export async function listVendors(req: Request, res: Response) {
 }
 
 export async function createVendor(req: Request, res: Response) {
-  const vendor = await VendorModel.create({ ...req.body, owner: req.user!.id })
+  const vendor = await VendorModel.create({ ...req.body, owner: req.user!.id, ownerId: req.user!.id })
   res.status(201).json({ success: true, data: vendor })
 }
 
@@ -43,14 +43,71 @@ export async function approveVendor(req: Request, res: Response) {
 }
 
 export async function createEvent(req: Request, res: Response) {
-  const event = await EventModel.create({ ...req.body, customer: req.user!.id })
+  const event = await EventModel.create({
+    ...req.body,
+    customer: req.user!.id,
+    createdBy: req.user!.id,
+    title: req.body.eventTitle,
+    type: req.body.eventType,
+    date: req.body.eventDate,
+    eventImage: req.file ? `/uploads/${req.file.filename}` : req.body.eventImage,
+  })
   res.status(201).json({ success: true, data: event })
 }
 
 export async function listEvents(req: Request, res: Response) {
-  const filter = req.user!.role === 'admin' ? {} : { customer: req.user!.id }
-  const events = await EventModel.find(filter).sort({ date: 1 })
+  const { search, eventType, status, page = '1', limit = '10' } = req.query
+  const filter: Record<string, unknown> = req.user!.role === 'admin' ? {} : { createdBy: req.user!.id }
+  if (eventType) filter.eventType = eventType
+  if (status) filter.status = status
+  if (search) filter.$text = { $search: String(search) }
+  const skip = (Number(page) - 1) * Number(limit)
+  const [items, total] = await Promise.all([
+    EventModel.find(filter).populate('vendors').skip(skip).limit(Number(limit)).sort({ eventDate: 1 }),
+    EventModel.countDocuments(filter),
+  ])
+  res.json({ success: true, data: { items, total, page: Number(page) } })
+}
+
+export async function listMyEvents(req: Request, res: Response) {
+  const events = await EventModel.find({ createdBy: req.user!.id }).populate('vendors').sort({ eventDate: 1 })
   res.json({ success: true, data: events })
+}
+
+export async function getEvent(req: Request, res: Response) {
+  const event = await EventModel.findById(req.params.id).populate('vendors')
+  if (!event) throw new AppError('Event not found', 404)
+  if (req.user!.role !== 'admin' && String(event.createdBy) !== req.user!.id) {
+    throw new AppError('You can only view your own events', 403)
+  }
+  res.json({ success: true, data: event })
+}
+
+export async function updateEvent(req: Request, res: Response) {
+  const event = await EventModel.findById(req.params.id)
+  if (!event) throw new AppError('Event not found', 404)
+  if (req.user!.role !== 'admin' && String(event.createdBy) !== req.user!.id) {
+    throw new AppError('You can only update your own events', 403)
+  }
+  Object.assign(event, {
+    ...req.body,
+    title: req.body.eventTitle ?? event.title,
+    type: req.body.eventType ?? event.type,
+    date: req.body.eventDate ?? event.date,
+    eventImage: req.file ? `/uploads/${req.file.filename}` : req.body.eventImage ?? event.eventImage,
+  })
+  await event.save()
+  res.json({ success: true, data: event })
+}
+
+export async function deleteEvent(req: Request, res: Response) {
+  const event = await EventModel.findById(req.params.id)
+  if (!event) throw new AppError('Event not found', 404)
+  if (req.user!.role !== 'admin' && String(event.createdBy) !== req.user!.id) {
+    throw new AppError('You can only delete your own events', 403)
+  }
+  await event.deleteOne()
+  res.json({ success: true, data: { id: req.params.id } })
 }
 
 export async function upsertBudget(req: Request, res: Response) {

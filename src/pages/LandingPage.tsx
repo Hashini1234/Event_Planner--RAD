@@ -50,6 +50,11 @@ export function LandingPage() {
                   Explore vendors
                 </Button>
               </Link>
+              <Link to="/register">
+                <Button variant="secondary" className="bg-white/15 text-white">
+                  Register
+                </Button>
+              </Link>
             </div>
           </motion.div>
         </div>

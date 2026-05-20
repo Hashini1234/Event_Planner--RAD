@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken'
+import jwt, { type Secret, type SignOptions } from 'jsonwebtoken'
 import type { Role } from '../models/User.js'
 import { env } from '../config/env.js'
 
@@ -8,11 +8,13 @@ export interface JwtPayload {
 }
 
 export function signAccessToken(payload: JwtPayload) {
-  return jwt.sign(payload, env.JWT_ACCESS_SECRET, { expiresIn: env.ACCESS_TOKEN_EXPIRES })
+  const options: SignOptions = { expiresIn: env.ACCESS_TOKEN_EXPIRES as SignOptions['expiresIn'] }
+  return jwt.sign(payload, env.JWT_ACCESS_SECRET as Secret, options)
 }
 
 export function signRefreshToken(payload: JwtPayload) {
-  return jwt.sign(payload, env.JWT_REFRESH_SECRET, { expiresIn: env.REFRESH_TOKEN_EXPIRES })
+  const options: SignOptions = { expiresIn: env.REFRESH_TOKEN_EXPIRES as SignOptions['expiresIn'] }
+  return jwt.sign(payload, env.JWT_REFRESH_SECRET as Secret, options)
 }
 
 export function verifyAccessToken(token: string) {

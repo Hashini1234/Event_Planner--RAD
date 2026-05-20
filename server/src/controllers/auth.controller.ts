@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 import type { Request, Response } from 'express'
-import { UserModel } from '../models/User.js'
+import { UserModel, type UserDocument } from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/tokens.js'
 import { sendEmail } from '../services/notification.service.js'
@@ -30,7 +30,9 @@ export async function register(req: Request, res: Response) {
 }
 
 export async function login(req: Request, res: Response) {
-  const user = await UserModel.findOne({ email: req.body.email }).select('+password +refreshTokenHash')
+  const user = (await UserModel.findOne({ email: req.body.email }).select(
+    '+password +refreshTokenHash',
+  )) as UserDocument | null
   if (!user || !(await user.comparePassword(req.body.password))) {
     throw new AppError('Invalid email or password', 401)
   }

@@ -9,6 +9,7 @@ const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/vendors', label: 'Vendors' },
   { to: '/events', label: 'Events' },
+  { to: '/events/new', label: 'Add Event' },
   { to: '/guests', label: 'Guests' },
   { to: '/budget', label: 'Budget' },
   { to: '/ai-planner', label: 'AI Planner' },
